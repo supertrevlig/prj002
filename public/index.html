@@ -248,13 +248,58 @@
 				pointer-events: none;
 			}
 
-			.portrait img {
+			.portrait video {
 				display: block;
-				width: min(420px, 78vw, 56dvh);
+				width: min(420px, 78vw, 38.25dvh);
 				height: auto;
 				border-radius: 23px;
-				aspect-ratio: 3 / 4;
+				aspect-ratio: 9 / 16;
 				object-fit: cover;
+				background: #06121a;
+			}
+
+			.portrait .play {
+				position: absolute;
+				left: 50%;
+				bottom: 18px;
+				z-index: 2;
+				display: grid;
+				place-items: center;
+				width: 52px;
+				height: 52px;
+				padding: 0;
+				border: 1px solid rgba(255, 255, 255, 0.25);
+				border-radius: 50%;
+				background: rgba(5, 10, 20, 0.6);
+				backdrop-filter: blur(10px);
+				color: #f8fafc;
+				cursor: pointer;
+				opacity: 0;
+				pointer-events: none;
+				transform: translateX(-50%);
+				transition:
+					opacity 0.25s ease,
+					transform 0.25s ease;
+			}
+
+			.portrait .play svg {
+				width: 20px;
+				height: 20px;
+				margin-left: 2px;
+			}
+
+			.portrait.is-paused .play {
+				opacity: 1;
+				pointer-events: auto;
+			}
+
+			.portrait.is-paused .play:hover {
+				transform: translateX(-50%) scale(1.06);
+			}
+
+			.portrait .play:focus-visible {
+				outline: 2px solid #7dd3fc;
+				outline-offset: 3px;
 			}
 
 			/* Subtle inner edge so the artwork sits inside the frame. */
@@ -348,15 +393,66 @@
 
 		<main class="stage">
 			<h1 class="sr-only">Portrait of a blonde hacker in a car-pattern hoodie</h1>
-			<figure class="portrait">
-				<img
-					src="/assets/hacker-girl.jpg"
-					alt="Blonde woman in a navy hoodie printed with orange and teal cars, arms crossed against the night sky"
-					width="864"
-					height="1152"
-					fetchpriority="high"
-				/>
+			<figure class="portrait" id="portrait">
+				<video
+					id="portrait-video"
+					poster="/assets/hacker-morph-poster.jpg"
+					width="720"
+					height="1280"
+					autoplay
+					muted
+					playsinline
+					preload="metadata"
+					aria-label="Blonde woman in a navy hoodie printed with orange and teal cars, transforming from an illustration into a photorealistic portrait"
+				>
+					<source src="/assets/hacker-morph.av1.mp4" type='video/mp4; codecs="av01.0.08M.08"' />
+					<source src="/assets/hacker-morph.mp4" type="video/mp4" />
+				</video>
+				<button class="play" type="button" aria-label="Play the transformation">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path
+							fill="currentColor"
+							d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86a1 1 0 0 0-1.5.86z"
+						/>
+					</svg>
+				</button>
 			</figure>
 		</main>
+		<script>
+			(() => {
+				const frame = document.getElementById("portrait");
+				const video = document.getElementById("portrait-video");
+				const play = frame.querySelector(".play");
+				const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+				const showPlay = () => frame.classList.add("is-paused");
+				const hidePlay = () => frame.classList.remove("is-paused");
+				const start = () => video.play().then(hidePlay).catch(showPlay);
+
+				video.addEventListener("playing", hidePlay);
+				video.addEventListener("ended", showPlay);
+				video.addEventListener("pause", showPlay);
+				play.addEventListener("click", () => {
+					video.currentTime = 0;
+					start();
+				});
+
+				if (motion.matches) {
+					video.pause();
+					showPlay();
+				} else {
+					start();
+				}
+
+				motion.addEventListener("change", (event) => {
+					if (event.matches) {
+						video.pause();
+						showPlay();
+					} else {
+						start();
+					}
+				});
+			})();
+		</script>
 	</body>
 </html>
