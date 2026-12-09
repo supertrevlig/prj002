@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Night Shift</title>
+		<meta name="theme-color" content="#05070f" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<style>
+			:root {
+				color-scheme: dark;
+			}
+
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
+			}
+
+			html,
+			body {
+				height: 100%;
+			}
+
+			body {
+				margin: 0;
+				overflow: hidden;
+				background: #05070f;
+				color: #e6edff;
+				font-family:
+					ui-sans-serif,
+					system-ui,
+					-apple-system,
+					"Segoe UI",
+					sans-serif;
+			}
+
+			/* ---------- Sky ---------- */
+
+			.sky {
+				position: fixed;
+				inset: 0;
+				z-index: -1;
+				overflow: hidden;
+				background:
+					radial-gradient(120% 90% at 50% 115%, rgba(45, 212, 191, 0.1) 0%, transparent 55%),
+					radial-gradient(90% 70% at 15% 5%, rgba(99, 102, 241, 0.16) 0%, transparent 60%),
+					radial-gradient(70% 60% at 85% 20%, rgba(14, 165, 233, 0.1) 0%, transparent 65%),
+					linear-gradient(180deg, #04060f 0%, #080d1e 48%, #05070f 100%);
+			}
+
+			/* Soft band of the galaxy, drawn with pure gradients. */
+			.sky::before {
+				content: "";
+				position: absolute;
+				left: -20%;
+				top: -30%;
+				width: 140%;
+				height: 90%;
+				background: radial-gradient(
+					50% 50% at 50% 50%,
+					rgba(148, 163, 255, 0.13) 0%,
+					rgba(59, 130, 246, 0.07) 40%,
+					transparent 72%
+				);
+				transform: rotate(-24deg);
+				filter: blur(10px);
+			}
+
+			/* Vignette keeps the centre calm and frames the portrait. */
+			.sky::after {
+				content: "";
+				position: absolute;
+				inset: 0;
+				background: radial-gradient(80% 80% at 50% 48%, transparent 45%, rgba(3, 5, 12, 0.42) 100%);
+			}
+
+			.stars {
+				position: absolute;
+				left: -50%;
+				top: -50%;
+				width: 200%;
+				height: 200%;
+				background-repeat: repeat;
+				transform: translateZ(0);
+				will-change: transform, opacity;
+			}
+
+			/* Fine, dense dust. */
+			.stars--far {
+				background-image:
+					radial-gradient(1px 1px at 24px 62px, rgba(255, 255, 255, 0.85), transparent 100%),
+					radial-gradient(1px 1px at 148px 18px, rgba(219, 234, 254, 0.7), transparent 100%),
+					radial-gradient(1px 1px at 86px 174px, rgba(255, 255, 255, 0.65), transparent 100%),
+					radial-gradient(1px 1px at 196px 118px, rgba(191, 219, 254, 0.65), transparent 100%),
+					radial-gradient(1px 1px at 42px 142px, rgba(255, 255, 255, 0.5), transparent 100%),
+					radial-gradient(1px 1px at 172px 76px, rgba(255, 255, 255, 0.55), transparent 100%),
+					radial-gradient(1px 1px at 108px 106px, rgba(224, 242, 254, 0.5), transparent 100%),
+					radial-gradient(1px 1px at 206px 196px, rgba(255, 255, 255, 0.45), transparent 100%),
+					radial-gradient(1px 1px at 58px 12px, rgba(219, 234, 254, 0.4), transparent 100%);
+				background-size: 220px 220px;
+				opacity: 0.7;
+				animation:
+					drift 260s linear infinite,
+					twinkle 9s ease-in-out infinite alternate;
+			}
+
+			/* Mid-sized stars with a faint halo. */
+			.stars--mid {
+				background-image:
+					radial-gradient(
+						circle at 310px 90px,
+						#ffffff 0 1.1px,
+						rgba(186, 230, 253, 0.45) 1.8px,
+						transparent 3.4px
+					),
+					radial-gradient(
+						circle at 70px 250px,
+						#ffffff 0 0.9px,
+						rgba(199, 210, 254, 0.4) 1.6px,
+						transparent 3px
+					),
+					radial-gradient(
+						circle at 420px 330px,
+						#ffffff 0 1px,
+						rgba(186, 230, 253, 0.35) 1.7px,
+						transparent 3.2px
+					),
+					radial-gradient(
+						circle at 230px 430px,
+						#ffffff 0 0.8px,
+						rgba(255, 255, 255, 0.3) 1.4px,
+						transparent 2.8px
+					);
+				background-size: 500px 500px;
+				opacity: 0.7;
+				animation:
+					drift 380s linear infinite reverse,
+					twinkle 13s ease-in-out infinite alternate;
+				animation-delay:
+					-40s,
+					-4s;
+			}
+
+			/* A handful of bright, deliberate stars. */
+			.stars--near {
+				background-image:
+					radial-gradient(
+						circle at 18% 24%,
+						#ffffff 0 1.3px,
+						rgba(224, 242, 254, 0.5) 2.2px,
+						transparent 4.5px
+					),
+					radial-gradient(
+						circle at 76% 16%,
+						#ffffff 0 1.1px,
+						rgba(224, 242, 254, 0.45) 2px,
+						transparent 4px
+					),
+					radial-gradient(
+						circle at 88% 62%,
+						#ffffff 0 1.2px,
+						rgba(224, 242, 254, 0.45) 2.1px,
+						transparent 4.2px
+					),
+					radial-gradient(
+						circle at 8% 74%,
+						#ffffff 0 1px,
+						rgba(224, 242, 254, 0.4) 1.9px,
+						transparent 3.8px
+					);
+				opacity: 0.8;
+				animation: twinkle 11s ease-in-out infinite alternate;
+				animation-delay: -6s;
+			}
+
+			/* Occasional shooting star. */
+			.shooting-star {
+				position: absolute;
+				top: 10%;
+				left: -12%;
+				width: 190px;
+				height: 1.5px;
+				border-radius: 999px;
+				background: linear-gradient(
+					90deg,
+					transparent 0%,
+					rgba(255, 255, 255, 0.15) 40%,
+					rgba(255, 255, 255, 0.9) 100%
+				);
+				opacity: 0;
+				transform: rotate(-28deg);
+				animation: shoot 16s ease-in 7s infinite;
+			}
+
+			.shooting-star--two {
+				top: 34%;
+				left: -18%;
+				width: 130px;
+				opacity: 0;
+				animation-duration: 21s;
+				animation-delay: 17s;
+			}
+
+			/* ---------- Portrait ---------- */
+
+			.stage {
+				position: relative;
+				z-index: 1;
+				min-height: 100dvh;
+				display: grid;
+				place-items: center;
+				padding: clamp(1rem, 4vw, 3rem);
+			}
+
+			.portrait {
+				position: relative;
+				margin: 0;
+				padding: 1px;
+				border-radius: 24px;
+				background: linear-gradient(
+					160deg,
+					rgba(226, 232, 240, 0.55) 0%,
+					rgba(148, 163, 184, 0.14) 28%,
+					rgba(56, 189, 248, 0.22) 62%,
+					rgba(15, 23, 42, 0.6) 100%
+				);
+				box-shadow:
+					0 0 0 1px rgba(2, 6, 23, 0.5),
+					0 32px 90px -20px rgba(2, 6, 23, 0.9),
+					0 0 110px -30px rgba(56, 189, 248, 0.35);
+				animation: reveal 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+			}
+
+			/* Faint halo behind the frame. */
+			.portrait::before {
+				content: "";
+				position: absolute;
+				inset: -35% -25%;
+				z-index: -1;
+				background: radial-gradient(
+					50% 50% at 50% 50%,
+					rgba(56, 189, 248, 0.16) 0%,
+					rgba(99, 102, 241, 0.08) 45%,
+					transparent 72%
+				);
+				filter: blur(18px);
+				pointer-events: none;
+			}
+
+			.portrait img {
+				display: block;
+				width: min(420px, 78vw, 56dvh);
+				height: auto;
+				border-radius: 23px;
+				aspect-ratio: 3 / 4;
+				object-fit: cover;
+			}
+
+			/* Subtle inner edge so the artwork sits inside the frame. */
+			.portrait::after {
+				content: "";
+				position: absolute;
+				inset: 1px;
+				border-radius: 23px;
+				box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+				pointer-events: none;
+			}
+
+			.sr-only {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				margin: -1px;
+				padding: 0;
+				overflow: hidden;
+				clip: rect(0 0 0 0);
+				white-space: nowrap;
+				border: 0;
+			}
+
+			/* ---------- Motion ---------- */
+
+			@keyframes twinkle {
+				from {
+					opacity: 0.55;
+				}
+				to {
+					opacity: 1;
+				}
+			}
+
+			@keyframes drift {
+				from {
+					transform: translate3d(0, 0, 0);
+				}
+				to {
+					transform: translate3d(-60px, 40px, 0);
+				}
+			}
+
+			@keyframes shoot {
+				0% {
+					opacity: 0;
+					transform: translate3d(0, 0, 0) rotate(-28deg);
+				}
+				2% {
+					opacity: 0.85;
+				}
+				9% {
+					opacity: 0;
+					transform: translate3d(72vw, 38vh, 0) rotate(-28deg);
+				}
+				100% {
+					opacity: 0;
+					transform: translate3d(72vw, 38vh, 0) rotate(-28deg);
+				}
+			}
+
+			@keyframes reveal {
+				from {
+					opacity: 0;
+					transform: translateY(14px) scale(0.98);
+				}
+				to {
+					opacity: 1;
+					transform: translateY(0) scale(1);
+				}
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				.stars,
+				.shooting-star,
+				.portrait {
+					animation: none !important;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div class="sky" aria-hidden="true">
+			<div class="stars stars--far"></div>
+			<div class="stars stars--mid"></div>
+			<div class="stars stars--near"></div>
+			<div class="shooting-star"></div>
+			<div class="shooting-star shooting-star--two"></div>
+		</div>
+
+		<main class="stage">
+			<h1 class="sr-only">Portrait of a blonde hacker in a car-pattern hoodie</h1>
+			<figure class="portrait">
+				<img
+					src="/assets/hacker-girl.jpg"
+					alt="Blonde woman in a navy hoodie printed with orange and teal cars, arms crossed against the night sky"
+					width="864"
+					height="1152"
+					fetchpriority="high"
+				/>
+			</figure>
+		</main>
+	</body>
+</html>
